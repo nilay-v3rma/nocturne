@@ -187,22 +187,9 @@ final class ListTables implements Module {
 		$type = $query->get( 'post_type' );
 
 		if ( ContentTypes::SCREENING === $type && in_array( $query->get( 'orderby' ), array( '', 'nct_starts_at' ), true ) ) {
-			// The NOT EXISTS branch keeps drafts without a date in the list.
-			$query->set(
-				'meta_query', // phpcs:ignore WordPress.DB.SlowDBQuery -- Admin list of a small content type.
-				array(
-					'relation' => 'OR',
-					'starts'   => array(
-						'key'     => 'nct_starts_at',
-						'compare' => 'EXISTS',
-					),
-					array(
-						'key'     => 'nct_starts_at',
-						'compare' => 'NOT EXISTS',
-					),
-				)
-			);
-			$query->set( 'orderby', array( 'starts' => 'DESC' === strtoupper( (string) $query->get( 'order' ) ) && 'nct_starts_at' === $query->get( 'orderby' ) ? 'DESC' : 'ASC' ) );
+			$by_start = 'nct_starts_at' === $query->get( 'orderby' );
+			$query->set( 'nct_order_meta', 'nct_starts_at' );
+			$query->set( 'nct_order_dir', $by_start ? strtoupper( (string) $query->get( 'order' ) ) : 'ASC' );
 		}
 
 		$role = $query->get( 'nct_role' );

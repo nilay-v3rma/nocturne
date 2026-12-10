@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Nocturne Core
  * Description:       Content types, registrations, CRM integration and security for the Nocturne festival site.
- * Version:           0.2.2
+ * Version:           0.3.0
  * Requires at least: 7.1
  * Requires PHP:      8.2
  * License:           GPL-2.0-or-later
@@ -15,7 +15,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NOCTURNE_VERSION', '0.2.2' );
+define( 'NOCTURNE_VERSION', '0.3.0' );
 define( 'NOCTURNE_FILE', __FILE__ );
 
 require_once __DIR__ . '/src/Autoloader.php';

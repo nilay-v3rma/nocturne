@@ -35,3 +35,9 @@
 **D17. Festival editors keep some core post capabilities.** WordPress checks `edit_posts` and related capabilities before allowing image alt text edits. Publishing core posts is not granted, and the unused Posts menu is hidden.
 
 **D18. Screening times are stored as local wall-clock time.** A 20:00 screening stays at 20:00 even if the site's timezone setting changes.
+
+**D19. Dynamic blocks are PHP only.** WordPress 7.0 added `autoRegister`, which shows PHP-rendered blocks in the editor without JavaScript. This raises the minimum to WordPress 7.0; we state 7.1.
+
+**D20. The programme filters use their own URL names** (`film_genre`, not `nct_genre`). Using the taxonomy's own name would make WordPress switch to a genre page and ignore combined filters.
+
+**D21. Trailers load only when played.** The embed address is rebuilt from the video ID, so nothing else in an editor's link reaches the page.

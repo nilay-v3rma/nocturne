@@ -1,0 +1,14 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:group {"tagName":"main","align":"full","layout":{"type":"constrained","contentSize":"80rem"}} -->
+<main class="wp-block-group alignfull"><!-- wp:heading {"level":1} -->
+<h1 class="wp-block-heading">Jury &amp; Guests</h1>
+<!-- /wp:heading -->
+<!-- wp:query {"queryId":23,"query":{"perPage":48,"postType":"nct_person","order":"desc","orderBy":"date","inherit":true},"className":"nct-people"} -->
+<div class="wp-block-query nct-people"><!-- wp:post-template {"layout":{"type":"grid","columnCount":4,"minimumColumnWidth":"9rem"}} -->
+<!-- wp:post-featured-image {"aspectRatio":"4/5","sizeSlug":"medium_large"} /-->
+<!-- wp:post-title {"level":2,"isLink":true} /-->
+<!-- wp:nocturne/details /-->
+<!-- /wp:post-template --></div>
+<!-- /wp:query --></main>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

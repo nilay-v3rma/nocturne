@@ -3,5 +3,8 @@
   "private": true,
   "description": "Browser tests for the Nocturne festival site. Nothing here ships to production.",
   "license": "GPL-2.0-or-later",
-  "devDependencies": { "@playwright/test": "1.65.2" }
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
+  }
 }

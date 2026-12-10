@@ -1,0 +1,14 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Matinee (light)",
+	"settings": { "color": { "palette": [
+		{ "slug": "base", "name": "Daylight", "color": "#f7f3ea" },
+		{ "slug": "surface", "name": "Paper", "color": "#ebe4d5" },
+		{ "slug": "line", "name": "Seam", "color": "#cfc6b4" },
+		{ "slug": "contrast", "name": "Ink", "color": "#17151a" },
+		{ "slug": "muted", "name": "Dimmed", "color": "#57514a" },
+		{ "slug": "accent", "name": "Rust", "color": "#8a4b00" },
+		{ "slug": "on-accent", "name": "Text on rust", "color": "#ffffff" }
+	] } }
+}

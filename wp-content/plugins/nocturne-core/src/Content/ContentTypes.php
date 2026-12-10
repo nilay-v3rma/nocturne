@@ -130,7 +130,7 @@ final class ContentTypes implements Module {
 					'capability_type' => array( $type, $type . 's' ),
 					'map_meta_cap'    => true,
 					// custom-fields is what exposes registered meta to the editor.
-					'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields' ),
+					'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields', 'page-attributes' ),
 					'template'        => array( array( 'core/paragraph', array( 'placeholder' => $args['prompt'] ) ) ),
 				)
 			);

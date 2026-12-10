@@ -2,7 +2,7 @@
 
 A fictional international short-film festival site, built on WordPress as a portfolio project.
 
-**Status:** milestone 2 of 7. Content types and demo content work; the visual design comes next. See [docs/PLAN.md](docs/PLAN.md).
+**Status:** milestone 3 of 7. Content and design are done; registration comes next. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Quick start
 

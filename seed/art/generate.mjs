@@ -1,7 +1,7 @@
 // Draws the demo posters, portraits and banners as original SVG art.
 // Usage: node seed/art/generate.mjs   (needs Google Chrome and Docker)
 // The resulting WebP files are committed, so this is only needed to change the art.
-import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -88,6 +88,27 @@ data.dispatches.forEach( ( d, i ) => {
 	jobs.push( [ `dispatch-${ d.slug }`, w, h, frame( w, h, colors, motifs[ bannerMotifs[ i ] ]( random( d.slug ), w, h, colors ) ) ] );
 } );
 
+// Hero and sharing image: a lighthouse whose beam is a projector.
+function lighthouse( w, h ) {
+	const r = random( 'lighthouse' ), lamp = [ w * 0.77, h * 0.3 ], sea = h * 0.66;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${ w }" height="${ h }" viewBox="0 0 ${ w } ${ h }"><defs>
+	<linearGradient id="s" x2="0" y2="1"><stop stop-color="#07080d"/><stop offset=".62" stop-color="#14283a"/><stop offset=".68" stop-color="#24495a"/></linearGradient>
+	<linearGradient id="w" x2="0" y2="1"><stop stop-color="#1a3a49"/><stop offset=".5" stop-color="#0d1a24"/><stop offset="1" stop-color="#0b0b0f"/></linearGradient>
+	<linearGradient id="b" x1="1" x2="0"><stop stop-color="#ffd590" stop-opacity=".95"/><stop offset=".25" stop-color="#f2a541" stop-opacity=".55"/><stop offset="1" stop-color="#f2a541" stop-opacity=".04"/></linearGradient>
+	<radialGradient id="g"><stop stop-color="#ffe2ad"/><stop offset=".3" stop-color="#f2a541" stop-opacity=".6"/><stop offset="1" stop-color="#f2a541" stop-opacity="0"/></radialGradient></defs>
+	<rect width="${ w }" height="${ h }" fill="url(#s)"/>` +
+	range( 70 ).map( () => `<circle cx="${ r() * w }" cy="${ r() * sea * 0.8 }" r="${ 0.5 + r() * 1.3 }" fill="#f4efe6" opacity="${ 0.2 + r() * 0.6 }"/>` ).join( '' ) +
+	`<path d="M${ lamp } L-20 ${ h * -0.06 } L-20 ${ h * 0.5 }Z" fill="url(#b)"/>` +
+	range( 60 ).map( () => { const t = r(), x = lamp[ 0 ] * ( 1 - t ), mid = lamp[ 1 ] * ( 1 - t ) + h * 0.22 * t; return `<circle cx="${ x }" cy="${ mid + ( r() - 0.5 ) * h * 0.5 * t }" r="${ 0.8 + r() * 1.8 }" fill="#ffe9c4" opacity="${ 0.25 + r() * 0.5 }"/>`; } ).join( '' ) +
+	`<rect y="${ sea }" width="${ w }" height="${ h - sea }" fill="url(#w)"/>` +
+	range( 60 ).map( () => { const y = sea + 4 + r() * r() * ( h - sea ) * 0.7, l = 20 + r() * 110; return `<rect x="${ lamp[ 0 ] * ( 0.15 + r() * 0.8 ) - l / 2 }" y="${ y }" width="${ l }" height="${ 1 + r() * 2 }" fill="#f2a541" opacity="${ 0.1 + r() * 0.4 }"/>`; } ).join( '' ) +
+	`<path d="M${ w * 0.6 } ${ h } L${ w * 0.64 } ${ h * 0.8 } Q${ w * 0.68 } ${ h * 0.68 } ${ w * 0.73 } ${ h * 0.66 } L${ w * 0.83 } ${ h * 0.64 } Q${ w * 0.92 } ${ h * 0.66 } ${ w } ${ h * 0.6 } L${ w } ${ h }Z" fill="#07080c"/>
+	<circle cx="${ lamp[ 0 ] }" cy="${ lamp[ 1 ] }" r="${ h * 0.2 }" fill="url(#g)"/>
+	<g fill="#07080c"><path d="M${ lamp[ 0 ] - h * 0.026 } ${ lamp[ 1 ] + h * 0.045 } h${ h * 0.052 } l${ h * 0.016 } ${ h * 0.32 } h${ h * -0.084 }Z"/><rect x="${ lamp[ 0 ] - h * 0.04 }" y="${ lamp[ 1 ] + h * 0.034 }" width="${ h * 0.08 }" height="${ h * 0.014 }"/><path d="M${ lamp[ 0 ] - h * 0.032 } ${ lamp[ 1 ] - h * 0.032 } L${ lamp[ 0 ] } ${ lamp[ 1 ] - h * 0.08 } L${ lamp[ 0 ] + h * 0.032 } ${ lamp[ 1 ] - h * 0.032 }Z"/></g>
+	<rect x="${ lamp[ 0 ] - h * 0.022 }" y="${ lamp[ 1 ] - h * 0.03 }" width="${ h * 0.044 }" height="${ h * 0.064 }" fill="#ffe2ad"/></svg>`;
+}
+jobs.push( [ 'theme-hero', 1920, 804, lighthouse( 1920, 804 ) ], [ 'theme-share', 1200, 630, lighthouse( 1200, 630 ) ] );
+
 mkdirSync( join( root, 'seed/images' ), { recursive: true } );
 for ( const [ name, w, h, svg ] of jobs ) {
 	writeFileSync( join( work, 'a.html' ), `<!doctype html><meta charset="utf-8"><style>${ css }</style>${ svg }` );
@@ -95,5 +116,8 @@ for ( const [ name, w, h, svg ] of jobs ) {
 }
 execFileSync( 'docker', [ 'run', '--rm', '-u', `${ process.getuid() }:${ process.getgid() }`, '-v', `${ work }:/in:ro`, '-v', `${ join( root, 'seed/images' ) }:/out`, '--entrypoint', 'php', 'wordpress:cli-3.0.1-php8.4', '-r',
 	'foreach(glob("/in/*.png") as $f){$i=imagecreatefrompng($f);imagepalettetotruecolor($i);imagewebp($i,"/out/".basename($f,".png").".webp",82);}' ], { stdio: 'inherit' } );
+for ( const name of [ 'hero', 'share' ] ) {
+	renameSync( join( root, `seed/images/theme-${ name }.webp` ), join( root, `wp-content/themes/nocturne-theme/assets/images/${ name }.webp` ) );
+}
 rmSync( work, { recursive: true } );
-console.log( `${ jobs.length } images written to seed/images` );
+console.log( `${ jobs.length } images written` );

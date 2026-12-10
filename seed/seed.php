@@ -15,6 +15,44 @@ require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/media.php';
 require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
 
+/**
+ * Turn simple Markdown into WordPress blocks: headings, paragraphs, lists, tables,
+ * and lines that are already block markup.
+ *
+ * @param string $markdown Markdown.
+ */
+function nct_seed_markdown( string $markdown ): string {
+	$inline = static fn( string $s ): string => preg_replace(
+		array( '/`([^`]+)`/', '/\*\*([^*]+)\*\*/', '/\[([^\]]+)\]\(([^)\s]+)\)/' ),
+		array( '<code>$1</code>', '<strong>$1</strong>', '<a href="$2">$1</a>' ),
+		htmlspecialchars( $s, ENT_NOQUOTES )
+	);
+	$cells  = static fn( string $row, string $tag ): string => '<tr>' . implode( '', array_map( static fn( string $c ): string => "<{$tag}>" . $inline( trim( $c ) ) . "</{$tag}>", explode( '|', trim( trim( $row ), '|' ) ) ) ) . '</tr>';
+
+	$out = array();
+	foreach ( preg_split( '/\n\s*\n/', trim( $markdown ) ) as $chunk ) {
+		$lines = explode( "\n", trim( $chunk ) );
+		if ( str_starts_with( $chunk, '<!-- wp:' ) ) {
+			$out[] = $chunk;
+		} elseif ( preg_match( '/^# /', $chunk ) ) {
+			continue; // The page title is set separately.
+		} elseif ( preg_match( '/^(##+) (.+)$/', $chunk, $m ) ) {
+			$level = strlen( $m[1] );
+			$out[] = ( 2 === $level ? '<!-- wp:heading -->' : "<!-- wp:heading {\"level\":{$level}} -->" ) . "\n<h{$level} class=\"wp-block-heading\">" . $inline( $m[2] ) . "</h{$level}>\n<!-- /wp:heading -->";
+		} elseif ( str_starts_with( $chunk, '|' ) ) {
+			$body  = implode( '', array_map( static fn( string $l ): string => $cells( $l, 'td' ), array_slice( $lines, 2 ) ) );
+			$out[] = '<!-- wp:table {"hasFixedLayout":false,"align":"wide"} -->' . "\n" . '<figure class="wp-block-table alignwide"><table><thead>' . $cells( $lines[0], 'th' ) . "</thead><tbody>{$body}</tbody></table></figure>\n<!-- /wp:table -->";
+		} elseif ( preg_match( '/^(- |\d+\. )/', $chunk, $m ) ) {
+			$ordered = '- ' !== $m[1];
+			$items   = implode( '', array_map( static fn( string $l ): string => "<!-- wp:list-item -->\n<li>" . $inline( preg_replace( '/^(- |\d+\. )/', '', $l ) ) . "</li>\n<!-- /wp:list-item -->\n", $lines ) );
+			$out[]   = $ordered ? "<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">{$items}</ol>\n<!-- /wp:list -->" : "<!-- wp:list -->\n<ul class=\"wp-block-list\">{$items}</ul>\n<!-- /wp:list -->";
+		} else {
+			$out[] = "<!-- wp:paragraph -->\n<p>" . $inline( implode( ' ', $lines ) ) . "</p>\n<!-- /wp:paragraph -->";
+		}
+	}
+	return implode( "\n\n", $out );
+}
+
 // Bring in the real block-safe behaviour of a logged-in admin.
 wp_set_current_user( 1 );
 
@@ -182,21 +220,25 @@ foreach ( $data['dispatches'] as $i => $dispatch ) {
 }
 
 $pages = array(
-	'home'            => array( 'Home', 'Ten nights of short films by the sea.' ),
-	'about'           => array( 'About', 'Nocturne is a fictional festival of short films, held over ten nights in the harbour city of Vellamar. It was built as a portfolio project.' ),
-	'register'        => array( 'Reserve a Seat', 'The reservation form is being built.' ),
-	'privacy-policy'  => array( 'Privacy Policy', 'This page is being written.' ),
-	'accessibility'   => array( 'Accessibility Statement', 'This page is being written.' ),
-	'admin-handbook'  => array( 'Admin Handbook', 'This page is being written.' ),
-	'benchmark'       => array( 'Benchmark', 'This page is being researched.' ),
+	'home'           => 'Home',
+	'about'          => 'About',
+	'register'       => 'Reserve a Seat',
+	'privacy-policy' => 'Privacy Policy',
+	'accessibility'  => 'Accessibility Statement',
+	'admin-handbook' => 'Admin Handbook',
+	'benchmark'      => 'Benchmark',
 );
-foreach ( $pages as $slug => list( $title, $body ) ) {
+foreach ( $pages as $slug => $title ) {
+	$body = 'home' === $slug
+		? '<!-- wp:pattern {"slug":"nocturne-theme/home"} /-->'
+		: nct_seed_markdown( (string) file_get_contents( __DIR__ . "/pages/{$slug}.md" ) );
 	list( $id, $new ) = $post(
 		'page',
 		$slug,
 		array(
 			'post_title'   => $title,
-			'post_content' => $text( array( $body ) ),
+			'post_content' => $body,
+			'post_excerpt' => 'benchmark' === $slug ? 'How Nocturne compares with four public festival and institution websites.' : '',
 		)
 	);
 	if ( $new && 'home' === $slug ) {

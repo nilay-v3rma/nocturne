@@ -1,0 +1,20 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:group {"tagName":"main","align":"full","layout":{"type":"constrained","contentSize":"80rem"}} -->
+<main class="wp-block-group alignfull"><!-- wp:heading {"level":1} -->
+<h1 class="wp-block-heading">Programme</h1>
+<!-- /wp:heading -->
+<!-- wp:nocturne/film-filters /-->
+<!-- wp:query {"queryId":21,"query":{"perPage":48,"postType":"nct_film","order":"desc","orderBy":"date","inherit":true},"className":"nct-film-grid"} -->
+<div class="wp-block-query nct-film-grid"><!-- wp:post-template {"layout":{"type":"grid","columnCount":4,"minimumColumnWidth":"9rem"}} -->
+<!-- wp:post-featured-image {"aspectRatio":"2/3","sizeSlug":"medium_large"} /-->
+<!-- wp:post-title {"level":2,"isLink":true} /-->
+<!-- wp:nocturne/details /-->
+<!-- /wp:post-template -->
+<!-- wp:query-no-results -->
+<!-- wp:paragraph {"textColor":"muted"} -->
+<p class="has-muted-color has-text-color">No films match those filters. Try clearing one of them.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></main>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

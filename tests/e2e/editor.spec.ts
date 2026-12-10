@@ -55,7 +55,7 @@ test.describe( 'Festival Editor', () => {
 		await expect( row ).toContainText( 'Paper Foxes' );
 
 		await page.goto( '/schedule/' );
-		await expect( page.getByRole( 'link', { name: 'E2E Screening' } ) ).toBeVisible();
+		await expect( page.getByRole( 'link', { name: 'E2E Screening', exact: true } ) ).toBeVisible();
 	} );
 
 	for ( const [ type, archive ] of [ [ 'nct_person', 'jury' ], [ 'nct_dispatch', 'dispatches' ] ] ) {

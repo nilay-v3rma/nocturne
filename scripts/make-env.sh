@@ -1,8 +1,10 @@
 #!/bin/sh
-# Create .env with random local passwords, unless it already exists.
+# Give .env a random local password for each setting that does not have one.
 set -eu
-[ -f .env ] && exit 0
-rand() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
 umask 077
-printf 'DB_PASSWORD=%s\nADMIN_PASSWORD=%s\n' "$(rand)" "$(rand)" > .env
-echo "Created .env with random local passwords."
+touch .env
+for name in DB_PASSWORD ADMIN_PASSWORD CRM_SECRET; do
+	grep -q "^$name=" .env && continue
+	printf '%s=%s\n' "$name" "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')" >> .env
+	echo "Added $name to .env"
+done

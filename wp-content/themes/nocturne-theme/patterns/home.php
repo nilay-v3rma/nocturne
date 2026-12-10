@@ -18,4 +18,4 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:pattern {"slug":"nocturne-theme/upcoming-screenings"} /-->
 <!-- wp:pattern {"slug":"nocturne-theme/jury-teaser"} /-->
 <!-- wp:pattern {"slug":"nocturne-theme/latest-dispatches"} /-->
-<!-- wp:pattern {"slug":"nocturne-theme/call-to-action"} /-->
+<!-- wp:pattern {"slug":"nocturne-theme/sign-up"} /-->

@@ -41,3 +41,11 @@
 **D20. The programme filters use their own URL names** (`film_genre`, not `nct_genre`). Using the taxonomy's own name would make WordPress switch to a genre page and ignore combined filters.
 
 **D21. Trailers load only when played.** The embed address is rebuilt from the video ID, so nothing else in an editor's link reaches the page.
+
+**D22. Forms post to `admin-post.php` and redirect.** This works without JavaScript. Results are held for five minutes under a random one-use key, so no personal data appears in URLs.
+
+**D23. A duplicate reservation looks successful.** Saying "you have already registered" would let anyone test whether a person is attending.
+
+**D24. Rate limits trust only `REMOTE_ADDR`.** Visitors can forge `X-Forwarded-For`. Behind a proxy, the web server must set the real address.
+
+**D25. The duplicate rule has no time window.** One email can reserve a given screening once, until that registration is deleted.

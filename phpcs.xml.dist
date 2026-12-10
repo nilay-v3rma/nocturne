@@ -16,6 +16,10 @@
 	<rule ref="PHPCompatibilityWP"/>
 
 	<!-- Tests are not loaded by WordPress. -->
+	<rule ref="WordPress.DB"><exclude-pattern>*/tests/*</exclude-pattern></rule>
+	<rule ref="WordPressVIPMinimum"><exclude-pattern>*/tests/*</exclude-pattern></rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions"><exclude-pattern>*/tests/*</exclude-pattern></rule>
+	<rule ref="WordPress.WP.AlternativeFunctions"><exclude-pattern>*/tests/*</exclude-pattern></rule>
 	<rule ref="Squiz.Commenting"><exclude-pattern>*/tests/*</exclude-pattern></rule>
 
 	<config name="testVersion" value="8.2-"/>

@@ -3,7 +3,7 @@ UIDGID := $(shell id -u):$(shell id -g)
 PHP := docker run --rm -u $(UIDGID) -v "$(CURDIR)":/app -w /app --entrypoint php wordpress:cli-3.0.1-php8.4
 COMPOSER := docker run --rm -u $(UIDGID) -e COMPOSER_HOME=/tmp/composer -v "$(CURDIR)":/app -w /app composer:2.11.3
 
-.PHONY: help up seed e2e down reset wp deps lint fix test audit hooks check
+.PHONY: help up seed e2e integration down reset wp deps lint fix test audit hooks check
 help: ## List commands
 	@grep -hE '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 10
 up: ## Start and install the site
@@ -32,6 +32,9 @@ fix: deps ## Fix coding standard issues automatically
 	$(PHP) -d memory_limit=1G vendor/bin/phpcbf
 test: deps ## Run unit tests
 	$(PHP) vendor/bin/phpunit
+integration: deps ## Run integration tests (needs make up)
+	docker compose --progress quiet run --rm phpunit
+	@docker compose --progress quiet rm -sf testdb
 audit: deps ## Check dependencies for known vulnerabilities
 	$(COMPOSER) audit --locked
 hooks: ## Enable the secret-scanning pre-commit hook

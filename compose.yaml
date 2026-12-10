@@ -17,6 +17,15 @@ x-wp-env: &wp-env
     define( 'DISALLOW_FILE_EDIT', true );
     define( 'FORCE_SSL_ADMIN', true );
 
+  # The plugin prefers these over its settings page.
+  NOCTURNE_CRM_URL: http://mock-crm:8080/leads
+  NOCTURNE_CRM_SECRET: ${CRM_SECRET:?run make up}
+  NOCTURNE_CRM_ENABLED: "1"
+  NOCTURNE_CRM_LOCAL_HOST: mock-crm
+  NOCTURNE_SMTP_HOST: mailpit
+  NOCTURNE_SMTP_PORT: "1025"
+  NOCTURNE_MAIL_FROM: festival@example.com
+
 x-wp-volumes: &wp-volumes
   - wp_data:/var/www/html
   - ./wp-content/plugins/nocturne-core:/var/www/html/wp-content/plugins/nocturne-core:ro
@@ -75,6 +84,25 @@ services:
     depends_on:
       wordpress: { condition: service_healthy }
 
+  mock-crm:
+    image: node:22.21-alpine
+    restart: unless-stopped
+    user: node
+    command: ["node", "/app/server.mjs"]
+    environment:
+      NOCTURNE_CRM_SECRET: ${CRM_SECRET:?run make up}
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ./mock-crm:/app:ro
+    init: true
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
   # Replaces visitor-triggered wp-cron.
   cron:
     <<: *cli
@@ -94,6 +122,37 @@ services:
       - ./wp-content/themes/nocturne-theme:/var/www/html/wp-content/themes/nocturne-theme:ro
       - ./seed:/seed:ro
     depends_on:
+      wordpress: { condition: service_healthy }
+
+  # Integration tests: real WordPress, throwaway database.
+  testdb:
+    image: mariadb:10.11.20
+    profiles: [test]
+    environment:
+      MARIADB_DATABASE: tests
+      MARIADB_USER: tests
+      MARIADB_PASSWORD: tests
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  phpunit:
+    image: wordpress:cli-3.0.1-php8.4
+    profiles: [test]
+    user: "33:33"
+    working_dir: /app
+    entrypoint: ["php", "vendor/bin/phpunit", "-c", "phpunit-integration.xml.dist"]
+    environment:
+      WP_PHPUNIT__TESTS_CONFIG: /app/wp-content/plugins/nocturne-core/tests/integration/wp-tests-config.php
+    volumes:
+      - .:/app:ro
+      - wp_data:/var/www/html:ro
+    depends_on:
+      testdb: { condition: service_healthy }
       wordpress: { condition: service_healthy }
 
 volumes:

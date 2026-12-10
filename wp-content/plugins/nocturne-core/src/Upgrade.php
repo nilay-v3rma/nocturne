@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Nocturne\Core;
 
 use Nocturne\Core\Security\Roles;
+use Nocturne\Core\Support\Db;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,6 +35,7 @@ final class Upgrade implements Module {
 		if ( get_option( self::OPTION ) === NOCTURNE_VERSION ) {
 			return;
 		}
+		Db::install();
 		Roles::sync();
 		// WordPress rebuilds its URL rules when this option is missing.
 		delete_option( 'rewrite_rules' );

@@ -2,6 +2,8 @@
 
 The site does not use Elementor. This note is for a team that wants to add it. It covers Elementor Free only.
 
+**Tested on 10 December 2026:** with Elementor 4.4.3 active, five public pages loaded normally, and the content policy blocked one Elementor script on each. Elementor's setup screen opened, but its requests for Google Fonts were blocked. Building a page with it, and the opt-in below, have not been tested.
+
 ## What to know first
 
 - **Templates stay in the theme.** Elementor Free edits page content. Replacing headers, footers, archives or single-post layouts needs Elementor Pro.

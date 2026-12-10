@@ -9,10 +9,10 @@ The targets are the OWASP Top 10 (2021) and, where they apply, OWASP ASVS level 
 | Check | Command | Result |
 |---|---|---|
 | Coding and security standards (WordPress, VIP, PHP 8.2+) | `make lint` | 0 errors, 0 warnings |
-| Unit tests | `make test` | @UNIT@ |
-| Integration tests | `make integration` | @INTEGRATION@ |
-| Browser tests, including accessibility | `make e2e` | @E2E@ |
-| Headers and blocked paths | `make headers` | All @HEADERS@ checks passed |
+| Unit tests | `make test` | 94 tests, 123 assertions, all passed |
+| Integration tests | `make integration` | 67 tests, 191 assertions, all passed |
+| Browser tests, including accessibility | `make e2e` | 64 tests, all passed, on a fresh clone |
+| Headers and blocked paths | `make headers` | All 70 checks passed |
 | PHP and JavaScript dependencies | `make audit`, `npm audit` | No known vulnerabilities |
 | Secrets in Git history | gitleaks 8.30.1 | No leaks found |
 | ZAP baseline scan | See [below](#zap-baseline-scan) | 0 failures, 9 warnings, 53 passes |

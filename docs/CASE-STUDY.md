@@ -34,7 +34,7 @@ Measured on the local development site on 10 December 2026. A live server will b
 |---|---|
 | Lighthouse on mobile: home, programme and a film page | 100 in all four categories, in each of three runs |
 | Accessibility checks (axe) | No violations on 17 pages |
-| Automated tests | @TOTAL@ passing: @UNITN@ unit, @INTN@ integration, @E2EN@ browser |
+| Automated tests | 225 passing: 94 unit, 67 integration, 64 browser |
 | ZAP baseline scan | 0 failures, 9 reviewed warnings |
 
 ## Next steps

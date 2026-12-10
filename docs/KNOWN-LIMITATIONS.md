@@ -1,6 +1,6 @@
 # Known limitations
 
-- **GitHub Actions has not run.** The repository has no remote yet. The checks have been run locally instead.
+- **GitHub Actions has not run.** The repository has no remote yet. The same checks have been run locally instead.
 - **Local HTTPS shows a certificate warning.** The development certificate is signed by a local authority browsers do not trust.
 - **WordPress cannot call itself in development.** Inside the container, `nocturne.localhost` resolves to the container, so Site Health may report a loopback error. Scheduled tasks are unaffected because a separate container runs them.
 - **Required fields are checked in the block editor and REST API only.** Publishing through Quick Edit or Bulk Edit skips the check.
@@ -15,6 +15,7 @@
 - **Assistive technology.** Automated checks pass, but nobody has tested the site with a screen reader.
 - **Meritto.** The webhook has been tested only with the included mock CRM.
 - **Independent security review.** The tests and scans were run by the site's author, and the ZAP scan is the passive baseline rather than an attack test.
+- **Elementor.** Installing Elementor Free does not break the site, but building pages with it is untested. See [ELEMENTOR.md](ELEMENTOR.md).
 
 ## Security trade-offs
 

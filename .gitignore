@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+vendor/
+build/
+dist/
+backups/
+test-results/
+playwright-report/
+.lighthouseci/
+*.log
+*.sql
+*.sql.gz
+.vscode/
+.DS_Store

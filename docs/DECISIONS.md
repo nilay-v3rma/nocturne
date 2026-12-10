@@ -63,3 +63,7 @@
 **D31. `nocturne-core` requires the Two Factor plugin.** WordPress then refuses to deactivate it while the festival plugin is active.
 
 **D32. The development site runs the production `.htaccess` and PHP settings,** so the tests exercise what ships.
+
+**D33. The admin policy allows `unsafe-eval`.** WordPress's media library and theme screens compile templates with it. The public and login pages do not allow it. The login page still allows inline scripts.
+
+**D34. No HSTS in development.** It would stop browsers from accepting the local certificate.

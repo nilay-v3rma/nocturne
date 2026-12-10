@@ -128,6 +128,7 @@ services:
       - ./wp-content/plugins/nocturne-core:/var/www/html/wp-content/plugins/nocturne-core:ro
       - ./wp-content/themes/nocturne-theme:/var/www/html/wp-content/themes/nocturne-theme:ro
       - ./seed:/seed:ro
+      - ./docs:/docs:ro
     depends_on:
       wordpress: { condition: service_healthy }
 

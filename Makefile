@@ -3,9 +3,9 @@ UIDGID := $(shell id -u):$(shell id -g)
 PHP := docker run --rm -u $(UIDGID) -v "$(CURDIR)":/app -w /app --entrypoint php wordpress:cli-3.0.1-php8.4
 COMPOSER := docker run --rm -u $(UIDGID) -e COMPOSER_HOME=/tmp/composer -v "$(CURDIR)":/app -w /app composer:2.11.3
 
-.PHONY: help up seed e2e integration down reset wp deps lint fix test audit hooks backup restore restoretest headers check
+.PHONY: help up seed e2e integration down reset wp deps lint fix test audit hooks backup restore restoretest headers lighthouse build check
 help: ## List commands
-	@grep -hE '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
+	@grep -hE '^[a-z0-9]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 up: ## Start and install the site
 	@sh scripts/make-env.sh
 	docker compose up -d --wait
@@ -47,4 +47,8 @@ restoretest: ## Make a backup and prove it restores
 	@sh scripts/restore-test.sh $$(sh scripts/backup.sh)
 headers: ## Check security headers and blocked paths
 	sh scripts/check-http.sh
+lighthouse: ## Check speed, accessibility and SEO budgets
+	npx -y @lhci/cli@0.17.0 autorun
+build: ## Build the plugin and theme zip files into dist/
+	@sh scripts/build.sh
 check: lint test audit ## Run all checks

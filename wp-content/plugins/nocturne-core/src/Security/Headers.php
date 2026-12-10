@@ -40,6 +40,9 @@ final class Headers implements Module {
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'send' ), 0 );
+		// WordPress would otherwise replace our policy on admin and login pages with its own short one.
+		add_action( 'admin_init', static fn() => remove_action( 'admin_init', 'send_frame_options_header' ), 0 );
+		remove_action( 'login_init', 'send_frame_options_header' );
 		add_filter( 'wp_script_attributes', array( $this, 'add_nonce' ) );
 		add_filter( 'wp_inline_script_attributes', array( $this, 'add_nonce' ) );
 	}
@@ -127,13 +130,17 @@ final class Headers implements Module {
 			'frame-ancestors' => array( "'self'" ),
 		);
 		if ( $backend ) {
-			$policy['script-src']  = array( "'self'", "'unsafe-inline'", 'blob:' );
-			$policy['worker-src']  = array( "'self'", 'blob:' );
-			$policy['img-src'][]   = 'blob:';
+			$policy['script-src'] = array( "'self'", "'unsafe-inline'", 'blob:' );
+			$policy['worker-src'] = array( "'self'", 'blob:' );
+			array_push( $policy['img-src'], 'blob:', 'https://s.w.org', 'https://ps.w.org' );
 			$policy['font-src'][]  = 'data:';
 			$policy['media-src']   = array( "'self'", 'blob:' );
 			$policy['connect-src'] = array( "'self'", 'blob:', 'data:' );
 			$policy['frame-src']   = array( "'self'", 'blob:', ...self::VIDEO );
+			if ( is_admin() ) {
+				// The media library and theme screens compile their templates with it.
+				$policy['script-src'][] = "'unsafe-eval'";
+			}
 		} elseif ( '' !== SpamGuard::turnstile_key() ) {
 			$policy['script-src'][] = 'https://challenges.cloudflare.com';
 			$policy['frame-src'][]  = 'https://challenges.cloudflare.com';

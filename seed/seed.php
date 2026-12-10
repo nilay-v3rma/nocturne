@@ -32,7 +32,9 @@ function nct_seed_markdown( string $markdown ): string {
 	$out = array();
 	foreach ( preg_split( '/\n\s*\n/', trim( $markdown ) ) as $chunk ) {
 		$lines = explode( "\n", trim( $chunk ) );
-		if ( str_starts_with( $chunk, '<!-- wp:' ) ) {
+		if ( str_starts_with( $chunk, '![' ) ) {
+			continue; // Documentation images are not uploaded.
+		} elseif ( str_starts_with( $chunk, '<!-- wp:' ) ) {
 			$out[] = $chunk;
 		} elseif ( preg_match( '/^# /', $chunk ) ) {
 			continue; // The page title is set separately.
@@ -52,6 +54,9 @@ function nct_seed_markdown( string $markdown ): string {
 	}
 	return implode( "\n\n", $out );
 }
+
+// WP-CLI has no web request, so WordPress would otherwise write http:// addresses.
+$_SERVER['HTTPS'] = str_starts_with( home_url(), 'https:' ) ? 'on' : '';
 
 // Bring in the real block-safe behaviour of a logged-in admin.
 wp_set_current_user( 1 );
@@ -230,8 +235,9 @@ $pages = array(
 );
 foreach ( $pages as $slug => $title ) {
 	$body = 'home' === $slug
-		? '<!-- wp:pattern {"slug":"nocturne-theme/home"} /-->'
-		: nct_seed_markdown( (string) file_get_contents( __DIR__ . "/pages/{$slug}.md" ) );
+		// Copy the pattern's blocks in, because the Site Editor does not preview a bare reference.
+		? serialize_blocks( resolve_pattern_blocks( parse_blocks( '<!-- wp:pattern {"slug":"nocturne-theme/home"} /-->' ) ) )
+		: nct_seed_markdown( (string) file_get_contents( 'admin-handbook' === $slug ? __DIR__ . '/../docs/ADMIN-HANDBOOK.md' : __DIR__ . "/pages/{$slug}.md" ) );
 	list( $id, $new ) = $post(
 		'page',
 		$slug,

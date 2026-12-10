@@ -125,6 +125,8 @@ for ( const path of [ 'index.php', 'post-new.php?post_type=nct_film', 'edit.php?
 		await login( page );
 		const response = await page.goto( `/wp-admin/${ path }` );
 		expect( response!.status() ).toBe( 200 );
+		// WordPress sends a shorter policy of its own; make sure ours is the one in force.
+		expect( response!.headers()[ 'content-security-policy' ] ).toContain( "script-src 'self'" );
 		await page.waitForTimeout( 1500 );
 		expect( problems ).toEqual( [] );
 	} );

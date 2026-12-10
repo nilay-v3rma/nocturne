@@ -27,13 +27,13 @@
 		);
 		const toggle = ( id, on ) => onChange( on ? [ ...value, id ] : value.filter( ( v ) => v !== id ) );
 
-		return el( 'fieldset', { style: { marginBottom: 24 } },
+		return el( 'fieldset', null,
 			el( 'legend', { style: { marginBottom: 8 } }, label ),
 			el( SearchControl, {
 				label: __( 'Search films', 'nocturne-core' ), value: search, onChange: setSearch,
 			} ),
 			isResolving && el( Spinner ),
-			el( 'div', { style: { maxHeight: 220, overflowY: 'auto', padding: 4 } },
+			el( 'div', { style: { display: 'grid', gap: 8, maxHeight: 220, overflowY: 'auto', padding: 4 } },
 				matches.map( ( film ) => el( CheckboxControl, {
 					key: film.id,
 					label: decodeEntities( film.title.rendered ),
@@ -160,11 +160,11 @@
 			return el( Fragment, null,
 				el( PluginDocumentSettingPanel, {
 					name: 'nocturne-details', title: __( 'Details', 'nocturne-core' ), initialOpen: true,
-				}, Object.entries( fields ).map( ( [ key, field ] ) => el( Field, {
+				}, el( 'div', { style: { display: 'grid', gap: 16 } }, Object.entries( fields ).map( ( [ key, field ] ) => el( Field, {
 					key, field,
 					value: meta[ key ],
 					onChange: ( value ) => setMeta( { ...meta, [ key ]: value } ),
-				} ) ) ),
+				} ) ) ) ),
 				el( Checklist, { meta, postType } ),
 				el( RejectionNotice )
 			);

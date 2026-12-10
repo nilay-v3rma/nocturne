@@ -2,7 +2,7 @@
 
 Nocturne is a fictional short-film festival site built as a WordPress portfolio project. This plan covers the architecture, threat model and milestones. The reasoning behind each choice is in [DECISIONS.md](DECISIONS.md), referenced below as D1, D2 and so on.
 
-Status: **plan approved.** See the [README](../README.md) for progress.
+This is the plan as approved. All seven milestones are complete; where the result differs, [DECISIONS.md](DECISIONS.md) explains why.
 
 ## 1. Architecture
 

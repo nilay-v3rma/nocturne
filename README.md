@@ -1,8 +1,12 @@
 # Nocturne
 
-A fictional international short-film festival site, built on WordPress as a portfolio project.
+A fictional international short-film festival site, built on WordPress as a portfolio project. Editors manage films, screenings and news without code. Visitors reserve seats, and each reservation is delivered to a CRM through a signed webhook.
 
-**Status:** milestone 5 of 7. Security hardening is done; full quality checks come next. See [docs/PLAN.md](docs/PLAN.md).
+![The Nocturne home page](docs/images/home.jpg)
+
+| Adding a screening | Registrations |
+|---|---|
+| ![The screening editor](docs/images/add-screening.jpg) | ![The registrations list](docs/images/registrations.jpg) |
 
 ## Quick start
 
@@ -12,18 +16,68 @@ You need Docker with Compose, and Make.
 make up
 ```
 
-This also loads the demo content the first time.
+The first run also loads the demo content. Then open:
 
-Open <https://nocturne.localhost:8443> and accept the local certificate warning. The admin user is `nocturne_admin`; its password is `ADMIN_PASSWORD` in `.env`.
+| Address | What it is |
+|---|---|
+| <https://nocturne.localhost:8443> | The site. Accept the local certificate warning |
+| <https://nocturne.localhost:8443/wp-admin> | The admin. User `nocturne_admin`; the password is `ADMIN_PASSWORD` in `.env` |
+| <http://127.0.0.1:8090> | Mock CRM. Shows leads, and can be made to fail |
+| <http://127.0.0.1:8025> | Mailpit. Shows emails the site sends |
+
+The first sign-in asks you to set up two-factor login with an authenticator app.
+
+## How it works
+
+```mermaid
+flowchart LR
+  V[Visitor] --> W
+  E[Editor, with 2FA] --> W
+  subgraph W[WordPress]
+    T[nocturne-theme<br>design]
+    C[nocturne-core<br>content, forms, security]
+  end
+  W --> D[(Database<br>registrations and queue)]
+  D -->|cron, every minute| R[CRM<br>signed webhook]
+```
+
+- **`nocturne-core`** (plugin) holds content types, registrations, CRM delivery and security.
+- **`nocturne-theme`** (block theme) holds design only, so changing themes loses no content.
+- **Two Factor** is the only third-party plugin.
 
 ## Commands
 
 | Command | Does |
 |---|---|
 | `make check` | Coding standards, unit tests, dependency audit |
-| `make seed` | Adds any missing demo content |
 | `make integration` | Integration tests against real WordPress |
-| `make e2e` | Browser tests; needs Node 22 and Google Chrome |
+| `make e2e` | Browser and accessibility tests; needs Node 22 and Google Chrome |
+| `make headers` | Checks security headers and blocked paths |
+| `make lighthouse` | Checks speed, accessibility and SEO budgets |
+| `make restoretest` | Makes a backup and proves it restores |
+| `make build` | Builds the plugin and theme zips into `dist/` |
+| `make seed` | Adds any missing demo content |
 | `make hooks` | Turns on secret scanning before each commit |
 | `make down` | Stops the site and keeps its data |
 | `make reset` | **Deletes** all local site data |
+
+The integration and browser tests need the site running.
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [Admin Handbook](docs/ADMIN-HANDBOOK.md) | People who run the site |
+| [Case study](docs/CASE-STUDY.md) | A one-page overview |
+| [Developer guide](docs/DEVELOPER-GUIDE.md) | Extending the code; the webhook format |
+| [Security](docs/SECURITY.md) | Threat model, evidence, launch checklist |
+| [Deployment](docs/DEPLOYMENT.md) | Putting it on a live server |
+| [Known limitations](docs/KNOWN-LIMITATIONS.md) | What is untested or incomplete |
+| [Plan](docs/PLAN.md), [Decisions](docs/DECISIONS.md) | How it was designed, and why |
+| [Elementor](docs/ELEMENTOR.md) | Adding Elementor later |
+| [Video script](docs/VIDEO-SCRIPT.md) | Recording a demo |
+| [Credits](docs/CREDITS.md) | Artwork and font licences |
+
+## Licence
+
+The plugin and theme are GPL-2.0-or-later. Font licences are in [Credits](docs/CREDITS.md).

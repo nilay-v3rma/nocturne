@@ -48,7 +48,7 @@ for path in / /wp-login.php /programme/ /wp-includes/css/dist/block-library/styl
 	header "$path" '^cross-origin-resource-policy: same-origin$'
 	no_header "$path" '^x-powered-by:'
 	no_header "$path" '^server: .*[0-9]'
-	case $path in *.css) ;; *) header "$path" '^content-security-policy: ' ;; esac
+	case $path in *.css) ;; *) header "$path" "^content-security-policy(-report-only)?: .*script-src 'self'.*object-src 'none'" ;; esac
 	case $site in *localhost*) ;; *) case $path in *.css) ;; *) header "$path" '^strict-transport-security: ' ;; esac ;; esac
 done
 curl -sS ${CURL_OPTS:-} "$site/" | grep -Eiq '<meta name="generator"|ver=[0-9]+\.[0-9]' && fail 'home page reveals a version' || pass 'home page hides versions'

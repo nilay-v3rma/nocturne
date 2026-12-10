@@ -2,7 +2,7 @@
 
 A fictional international short-film festival site, built on WordPress as a portfolio project.
 
-**Status:** milestone 4 of 7. Registration and CRM delivery work; security hardening comes next. See [docs/PLAN.md](docs/PLAN.md).
+**Status:** milestone 5 of 7. Security hardening is done; full quality checks come next. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Quick start
 

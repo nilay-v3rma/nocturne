@@ -39,6 +39,12 @@ final class Plugin {
 		Admin\ListTables::class,
 		Admin\Menu::class,
 		Security\VersionDisclosure::class,
+		Security\Hardening::class,
+		Security\Headers::class,
+		Security\LoginProtection::class,
+		Security\TwoFactor::class,
+		Security\AuditTrail::class,
+		Security\Health::class,
 		Upgrade::class,
 	);
 

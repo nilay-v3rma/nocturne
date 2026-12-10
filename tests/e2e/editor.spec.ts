@@ -123,5 +123,5 @@ test( 'visitors cannot change content through the API', async ( { request } ) =>
 		expect( response.status(), type ).toBe( 401 );
 	}
 	const drafts = await request.get( '/wp-json/wp/v2/nct_film?status=draft' );
-	expect( drafts.status() ).toBe( 400 );
+	expect( drafts.status() ).toBe( 401 );
 } );

@@ -3,9 +3,9 @@ UIDGID := $(shell id -u):$(shell id -g)
 PHP := docker run --rm -u $(UIDGID) -v "$(CURDIR)":/app -w /app --entrypoint php wordpress:cli-3.0.1-php8.4
 COMPOSER := docker run --rm -u $(UIDGID) -e COMPOSER_HOME=/tmp/composer -v "$(CURDIR)":/app -w /app composer:2.11.3
 
-.PHONY: help up seed e2e integration down reset wp deps lint fix test audit hooks check
+.PHONY: help up seed e2e integration down reset wp deps lint fix test audit hooks backup restore restoretest headers check
 help: ## List commands
-	@grep -hE '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 10
+	@grep -hE '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 14
 up: ## Start and install the site
 	@sh scripts/make-env.sh
 	docker compose up -d --wait
@@ -39,4 +39,12 @@ audit: deps ## Check dependencies for known vulnerabilities
 	$(COMPOSER) audit --locked
 hooks: ## Enable the secret-scanning pre-commit hook
 	git config core.hooksPath .githooks
+backup: ## Back up the database and uploads to backups/
+	@sh scripts/backup.sh
+restore: ## Restore a backup, e.g. make restore b=backups/NAME
+	sh scripts/restore.sh $(b)
+restoretest: ## Make a backup and prove it restores
+	@sh scripts/restore-test.sh $$(sh scripts/backup.sh)
+headers: ## Check security headers and blocked paths
+	sh scripts/check-http.sh
 check: lint test audit ## Run all checks

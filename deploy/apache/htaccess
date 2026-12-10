@@ -1,0 +1,86 @@
+# Nocturne: Apache rules. Save as .htaccess in the WordPress folder.
+# Needs mod_rewrite; uses mod_headers, mod_expires and mod_deflate if present.
+
+Options -Indexes
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# HTTPS only. The second test supports hosts that handle HTTPS in front of Apache.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Hidden files such as .git and .env, except certificate checks.
+RewriteRule (^|/)\.(?!well-known/) - [F]
+
+# Files that reveal versions or configuration.
+RewriteRule ^(wp-config.*|readme\.html|license\.txt|xmlrpc\.php|wp-admin/(install|setup-config)\.php)$ - [F,NC]
+RewriteRule (^|/)(composer|package|package-lock)\.(json|lock)$ - [F,NC]
+RewriteRule ^wp-content/plugins/.*/readme\.txt$ - [F,NC]
+RewriteRule \.(bak|old|orig|save|swp|swo|dist|sql|sqlite|log|ini|conf|ya?ml|sh|env|md|zip|rar|7z|tar|t?gz|bz2)$ - [F,NC]
+RewriteRule ~$ - [F]
+
+# PHP that visitors should never run directly. This includes uploads.
+RewriteRule ^wp-content/.*\.(php\d*|phtml|phps|phar)$ - [F,NC]
+RewriteRule ^wp-admin/includes/ - [F]
+RewriteRule ^wp-includes/[^/]+\.php$ - [F]
+RewriteRule ^wp-includes/js/tinymce/.+\.php$ - [F]
+RewriteRule ^wp-includes/theme-compat/ - [F]
+</IfModule>
+
+# PHP sets the Content Security Policy and HSTS, because they vary.
+# These cover images, styles and other files PHP does not serve.
+<IfModule mod_headers.c>
+Header onsuccess unset X-Powered-By
+Header always unset X-Powered-By
+Header onsuccess unset X-Content-Type-Options
+Header always set X-Content-Type-Options "nosniff"
+Header onsuccess unset X-Frame-Options
+Header always set X-Frame-Options "SAMEORIGIN"
+Header onsuccess unset Referrer-Policy
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header onsuccess unset Cross-Origin-Opener-Policy
+Header always set Cross-Origin-Opener-Policy "same-origin"
+Header onsuccess unset Cross-Origin-Resource-Policy
+Header always set Cross-Origin-Resource-Policy "same-origin"
+Header onsuccess unset Permissions-Policy
+Header always set Permissions-Policy "accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+# Uploads are never web pages, so nothing in them may run.
+<If "%{REQUEST_URI} =~ m#^/wp-content/uploads/#">
+Header always set Content-Security-Policy "default-src 'none'; sandbox"
+</If>
+</IfModule>
+
+# Static files carry a version in their address, so they can be cached for a year.
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType text/javascript "access plus 1 year"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Optional: allow the login page from your own addresses only.
+# <Files wp-login.php>
+# Require ip 203.0.113.0/24
+# </Files>
+
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress

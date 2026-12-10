@@ -5,7 +5,7 @@ wp() { docker compose --progress quiet run --rm -T cli "$@"; }
 
 # Bind mounts make Docker create these directories as root.
 docker compose exec -T -u root wordpress sh -c \
-	'cd wp-content && mkdir -p uploads upgrade && chown www-data:www-data . plugins themes uploads upgrade'
+	'chmod 640 wp-config.php && cd wp-content && mkdir -p uploads upgrade && chown www-data:www-data . plugins themes uploads upgrade'
 
 if ! wp core is-installed 2>/dev/null; then
 	# Password goes through stdin so it stays out of the process list.
@@ -25,7 +25,8 @@ if ! wp core is-installed 2>/dev/null; then
 fi
 
 wp plugin is-installed two-factor || wp plugin install two-factor --version=0.17.0
-wp plugin activate nocturne-core two-factor
+wp plugin activate two-factor
+wp plugin activate nocturne-core
 wp theme activate nocturne-theme
 
 if [ "${fresh:-}" = 1 ]; then

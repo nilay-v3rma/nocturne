@@ -61,7 +61,14 @@ services:
     image: wordpress:7.2.0-php8.4-apache
     restart: unless-stopped
     environment: *wp-env
-    volumes: *wp-volumes
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-content/plugins/nocturne-core:/var/www/html/wp-content/plugins/nocturne-core:ro
+      - ./wp-content/themes/nocturne-theme:/var/www/html/wp-content/themes/nocturne-theme:ro
+      # The production rules, so they are tested here.
+      - ./deploy/apache/htaccess:/var/www/html/.htaccess:ro
+      - ./deploy/php/nocturne.ini:/usr/local/etc/php/conf.d/zz-nocturne.ini:ro
+      - ./docker/apache.conf:/etc/apache2/conf-enabled/zz-nocturne.conf:ro
     depends_on:
       db: { condition: service_healthy }
     healthcheck:

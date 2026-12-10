@@ -49,3 +49,17 @@
 **D24. Rate limits trust only `REMOTE_ADDR`.** Visitors can forge `X-Forwarded-For`. Behind a proxy, the web server must set the real address.
 
 **D25. The duplicate rule has no time window.** One email can reserve a given screening once, until that registration is deleted.
+
+**D26. The login address stays at `wp-login.php`.** Hiding it adds little when two-factor login is mandatory and lockouts are on, and it breaks easily. The Apache template includes an optional address allow-list instead.
+
+**D27. Lockouts apply per account and address.** A site-wide account lock would let anyone lock an administrator out. Two-factor login covers password guessing spread over many addresses.
+
+**D28. Emailed login codes and application passwords are off.** Emailed codes are only as safe as the mailbox. Application passwords skip two-factor login.
+
+**D29. Anonymous visitors get no REST API at all.** The public pages do not use it. `rest_authentication_errors` is the place to allow a route if that changes.
+
+**D30. Scripts use CSP nonces.** A page cache would repeat one nonce for everyone, so do not cache pages without changing this. Styles allow `unsafe-inline` because blocks write style attributes.
+
+**D31. `nocturne-core` requires the Two Factor plugin.** WordPress then refuses to deactivate it while the festival plugin is active.
+
+**D32. The development site runs the production `.htaccess` and PHP settings,** so the tests exercise what ships.

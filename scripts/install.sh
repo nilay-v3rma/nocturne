@@ -28,6 +28,7 @@ wp plugin is-installed two-factor || wp plugin install two-factor --version=0.17
 wp plugin activate two-factor
 wp plugin activate nocturne-core
 wp theme activate nocturne-theme
+[ "$(wp option get stylesheet)" = nocturne-theme ] || { echo 'The theme did not activate.' >&2; exit 1; }
 
 if [ "${fresh:-}" = 1 ]; then
 	wp eval-file /seed/seed.php

@@ -71,6 +71,10 @@ final class TwoFactor implements Module {
 	 */
 	public function require_setup(): void {
 		global $pagenow;
+		// WP-CLI runs some commands as an admin page. It needs server access anyway.
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return;
+		}
 		if ( 'profile.php' === $pagenow || ! self::pending( get_current_user_id() ) ) {
 			return;
 		}

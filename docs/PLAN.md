@@ -2,7 +2,7 @@
 
 Nocturne is a fictional short-film festival site built as a WordPress portfolio project. This plan covers the architecture, threat model and milestones. The reasoning behind each choice is in [DECISIONS.md](DECISIONS.md), referenced below as D1, D2 and so on.
 
-Status: **milestone 1, plan awaiting approval.** Nothing below has been built or tested yet.
+Status: **plan approved.** See the [README](../README.md) for progress.
 
 ## 1. Architecture
 
@@ -31,7 +31,7 @@ flowchart LR
 |---|---|---|
 | WordPress | 7.2 (`wordpress:7.2.0-php8.4-apache`) | Latest stable on 2026-12-10 |
 | PHP | 8.4 runtime, 8.2 minimum | PHP 8.2 reaches end of life on 2026-12-31 (D2) |
-| MariaDB | 10.11 LTS | Patch version pinned in milestone 1 |
+| MariaDB | 10.11 LTS | Pinned at 10.11.20 |
 | PHPUnit | 9.6 | Limit set by the WordPress 7.2 test suite (D3) |
 | PHPCS | 3.13 + WPCS 3.4.1 + VIPCS 3.1.0 | Both standards require PHPCS 3 |
 | Playwright / axe / Lighthouse CI | 1.65.2 / 4.14.1 / 0.17.0 | Development only |

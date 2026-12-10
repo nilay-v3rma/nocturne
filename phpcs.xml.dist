@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<ruleset name="Nocturne">
+	<file>wp-content/plugins/nocturne-core</file>
+	<file>wp-content/themes/nocturne-theme</file>
+	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<arg value="sp"/>
+	<arg name="extensions" value="php"/>
+
+	<rule ref="WordPress-Extra">
+		<!-- PSR-4 class files. -->
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="WordPress-VIP-Go"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- Tests are not loaded by WordPress. -->
+	<rule ref="Squiz.Commenting"><exclude-pattern>*/tests/*</exclude-pattern></rule>
+
+	<config name="testVersion" value="8.2-"/>
+	<config name="minimum_wp_version" value="7.1"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties><property name="text_domain" type="array">
+			<element value="nocturne-core"/><element value="nocturne-theme"/>
+		</property></properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+		<properties><property name="prefixes" type="array">
+			<element value="nocturne"/>
+		</property></properties>
+	</rule>
+</ruleset>

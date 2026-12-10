@@ -1,0 +1,36 @@
+<?php
+/**
+ * Plugin bootstrap.
+ *
+ * @package Nocturne\Core
+ */
+
+declare( strict_types=1 );
+
+namespace Nocturne\Core;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Starts every feature module.
+ */
+final class Plugin {
+
+	/**
+	 * Feature modules, in load order.
+	 *
+	 * @var array<class-string<Module>>
+	 */
+	private const MODULES = array(
+		Security\VersionDisclosure::class,
+	);
+
+	/**
+	 * Start all modules.
+	 */
+	public static function boot(): void {
+		foreach ( self::MODULES as $module ) {
+			( new $module() )->register();
+		}
+	}
+}

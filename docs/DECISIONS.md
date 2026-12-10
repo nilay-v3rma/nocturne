@@ -4,7 +4,7 @@
 
 **D2. PHP 8.4 runtime, 8.2 minimum.** The brief asks for 8.2+, but 8.2 reaches end of life on 2026-12-31. CI tests both.
 
-**D3. PHPUnit 9.6, not the latest.** WordPress 7.2's test suite depends on `yoast/phpunit-polyfills` ^1.1, which supports PHPUnit up to 9. PHPCompatibilityWP uses 3.0.0-alpha3 because the stable line builds on a 2019 release that predates PHP 8. It is a development-only tool.
+**D3. PHPUnit 9.6, not the latest.** WordPress 7.2's test suite depends on `yoast/phpunit-polyfills` ^1.1, which supports PHPUnit up to 9. PHPCompatibilityWP uses 3.0.0-alpha2 because the stable line builds on a 2019 release that predates PHP 8. Alpha3 needs PHPCS 4, which the WordPress standards do not support yet. It is a development-only tool.
 
 **D4. Two Factor plugin instead of custom TOTP.** Authentication code is costly to get wrong. Our code only enforces that it is enabled.
 

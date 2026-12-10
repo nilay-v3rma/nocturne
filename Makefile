@@ -3,7 +3,7 @@ UIDGID := $(shell id -u):$(shell id -g)
 PHP := docker run --rm -u $(UIDGID) -v "$(CURDIR)":/app -w /app --entrypoint php wordpress:cli-3.0.1-php8.4
 COMPOSER := docker run --rm -u $(UIDGID) -e COMPOSER_HOME=/tmp/composer -v "$(CURDIR)":/app -w /app composer:2.11.3
 
-.PHONY: help up down reset wp deps lint fix test audit hooks check
+.PHONY: help up seed e2e down reset wp deps lint fix test audit hooks check
 help: ## List commands
 	@grep -hE '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 10
 up: ## Start and install the site
@@ -12,6 +12,10 @@ up: ## Start and install the site
 	@sh scripts/install.sh
 	@echo "Site:  https://nocturne.localhost:8443 (self-signed certificate)"
 	@echo "Login: nocturne_admin, password is ADMIN_PASSWORD in .env"
+seed: ## Add any missing demo content
+	docker compose run --rm -T cli eval-file /seed/seed.php
+e2e: ## Run browser tests against the running site
+	npm ci --silent && npx playwright test
 down: ## Stop the site, keeping data
 	docker compose down
 reset: ## DELETE all local site data

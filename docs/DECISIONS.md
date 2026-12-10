@@ -25,3 +25,13 @@
 **D12. UTM values use no cookies.** They are carried in links and form fields, and stored only when someone submits the form.
 
 **D13. Admin Handbook is public but unlinked and `noindex`.** It contains no credentials or site-specific security details.
+
+**D14. No JavaScript build step.** The editor panel is one plain JavaScript file using the libraries WordPress already loads. This replaces the planned `wp-scripts` build, which would have added a large dependency tree for a small file.
+
+**D15. Archives replace hand-made listing pages.** Programme, Schedule, Jury and Dispatches are WordPress archives, so new content appears without anyone editing a page. Creating pages with the same addresses would conflict.
+
+**D16. One field list drives everything.** `Fields::definitions()` supplies storage, REST, sanitising, publishing checks and the editor panel. Adding a field means adding one entry.
+
+**D17. Festival editors keep some core post capabilities.** WordPress checks `edit_posts` and related capabilities before allowing image alt text edits. Publishing core posts is not granted, and the unused Posts menu is hidden.
+
+**D18. Screening times are stored as local wall-clock time.** A 20:00 screening stays at 20:00 even if the site's timezone setting changes.

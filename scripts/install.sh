@@ -15,9 +15,19 @@ if ! wp core is-installed 2>/dev/null; then
 		--skip-email --prompt=admin_password >/dev/null
 	wp option update blogdescription "An international short-film festival"
 	wp rewrite structure '/%postname%/'
+	wp option update timezone_string Asia/Kolkata
+	wp option update default_comment_status closed
+	wp option update default_ping_status closed
+	# WordPress's sample post, page and draft privacy policy.
+	wp post delete 1 2 3 --force
 	wp plugin delete akismet hello 2>/dev/null || true
+	fresh=1
 fi
 
 wp plugin is-installed two-factor || wp plugin install two-factor --version=0.17.0
 wp plugin activate nocturne-core two-factor
 wp theme activate nocturne-theme
+
+if [ "${fresh:-}" = 1 ]; then
+	wp eval-file /seed/seed.php
+fi

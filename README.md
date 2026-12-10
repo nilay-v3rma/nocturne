@@ -2,7 +2,7 @@
 
 A fictional international short-film festival site, built on WordPress as a portfolio project.
 
-**Status:** milestone 1 of 7. The foundation runs; content and design come next. See [docs/PLAN.md](docs/PLAN.md).
+**Status:** milestone 2 of 7. Content types and demo content work; the visual design comes next. See [docs/PLAN.md](docs/PLAN.md).
 
 ## Quick start
 
@@ -12,6 +12,8 @@ You need Docker with Compose, and Make.
 make up
 ```
 
+This also loads the demo content the first time.
+
 Open <https://nocturne.localhost:8443> and accept the local certificate warning. The admin user is `nocturne_admin`; its password is `ADMIN_PASSWORD` in `.env`.
 
 ## Commands
@@ -19,6 +21,8 @@ Open <https://nocturne.localhost:8443> and accept the local certificate warning.
 | Command | Does |
 |---|---|
 | `make check` | Coding standards, unit tests, dependency audit |
+| `make seed` | Adds any missing demo content |
+| `make e2e` | Browser tests; needs Node 22 and Google Chrome |
 | `make hooks` | Turns on secret scanning before each commit |
 | `make down` | Stops the site and keeps its data |
 | `make reset` | **Deletes** all local site data |

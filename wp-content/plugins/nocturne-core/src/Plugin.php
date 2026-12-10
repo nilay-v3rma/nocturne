@@ -22,7 +22,14 @@ final class Plugin {
 	 * @var array<class-string<Module>>
 	 */
 	private const MODULES = array(
+		Content\ContentTypes::class,
+		Content\Fields::class,
+		Content\PublishGuard::class,
+		Admin\EditorPanels::class,
+		Admin\ListTables::class,
+		Admin\Menu::class,
 		Security\VersionDisclosure::class,
+		Upgrade::class,
 	);
 
 	/**

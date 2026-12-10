@@ -28,6 +28,7 @@ final class PluginTest extends TestCase {
 
 	public function test_boot_registers_modules(): void {
 		Actions\expectRemoved( 'wp_head' )->once()->with( 'wp_generator' );
+		Monkey\Functions\when( 'get_option' )->justReturn( '' );
 
 		Plugin::boot();
 

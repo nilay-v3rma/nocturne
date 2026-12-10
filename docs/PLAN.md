@@ -85,7 +85,7 @@ Custom tables:
 
 ```
 ├── Makefile, compose.yaml, .env.example
-├── composer.json, package.json, phpcs.xml.dist, playwright.config.ts
+├── composer.json, package.json, phpcs.xml.dist, phpunit.xml.dist, playwright.config.ts
 ├── .github/workflows/ci.yml
 ├── wp-content/
 │   ├── plugins/nocturne-core/
@@ -98,7 +98,7 @@ Custom tables:
 │   │   │   ├── Privacy/        exporter, eraser, retention
 │   │   │   ├── Security/       headers, login, roles, REST, audit log, health
 │   │   │   └── Seo/            metadata, JSON-LD
-│   │   ├── assets/             editor panels (built with wp-scripts)
+│   │   ├── assets/             editor panels (plain JavaScript, D14)
 │   │   └── tests/              unit/ and integration/
 │   └── themes/nocturne-theme/
 │       ├── theme.json, style.css, functions.php

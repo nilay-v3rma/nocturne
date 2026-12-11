@@ -1,0 +1,117 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Nocturne demo",
+		"description": "The Nocturne film festival site with its demo content, running in your browser.",
+		"author": "nilay-v3rma",
+		"categories": [
+			"Demo"
+		]
+	},
+	"landingPage": "/",
+	"preferredVersions": {
+		"php": "8.4",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "two-factor"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "git:directory",
+				"url": "https://github.com/nilay-v3rma/nocturne",
+				"ref": "main",
+				"refType": "branch",
+				"path": "wp-content/plugins/nocturne-core"
+			},
+			"options": {
+				"activate": true,
+				"targetFolderName": "nocturne-core"
+			}
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "git:directory",
+				"url": "https://github.com/nilay-v3rma/nocturne",
+				"ref": "main",
+				"refType": "branch",
+				"path": "wp-content/themes/nocturne-theme"
+			},
+			"options": {
+				"activate": true,
+				"targetFolderName": "nocturne-theme"
+			}
+		},
+		{
+			"step": "writeFiles",
+			"writeToPath": "/tmp/nocturne-demo/seed",
+			"filesTree": {
+				"resource": "git:directory",
+				"url": "https://github.com/nilay-v3rma/nocturne",
+				"ref": "main",
+				"refType": "branch",
+				"path": "seed"
+			}
+		},
+		{
+			"step": "writeFiles",
+			"writeToPath": "/tmp/nocturne-demo/docs",
+			"filesTree": {
+				"resource": "git:directory",
+				"url": "https://github.com/nilay-v3rma/nocturne",
+				"ref": "main",
+				"refType": "branch",
+				"path": "docs"
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"permalink_structure": "/%postname%/",
+				"blogname": "Nocturne",
+				"blogdescription": "An international short-film festival",
+				"timezone_string": "Asia/Kolkata",
+				"default_comment_status": "closed",
+				"default_ping_status": "closed"
+			}
+		},
+		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "cp",
+			"fromPath": "/tmp/nocturne-demo/seed/playground-mu.php",
+			"toPath": "/wordpress/wp-content/mu-plugins/nocturne-playground.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp post delete 1 2 3 --force"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp eval-file /tmp/nocturne-demo/seed/seed.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp eval-file /tmp/nocturne-demo/seed/playground.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp rewrite flush"
+		}
+	]
+}

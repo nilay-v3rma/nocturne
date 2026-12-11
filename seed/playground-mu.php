@@ -13,6 +13,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Playground signs visitors in automatically, which stops at the two-factor
+// screen. Visitors start on the home page and sign in themselves instead.
+add_action( 'init', static fn() => remove_action( 'init', 'playground_auto_login', 1 ), 0 );
+
 add_action(
 	'muplugins_loaded',
 	static function (): void {
